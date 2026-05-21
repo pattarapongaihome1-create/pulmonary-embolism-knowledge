@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulmonary Embolism — Interactive Knowledge</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1923; color: #e0e0e0; line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  header { background: linear-gradient(135deg, #1b3a5c 0%, #0f1923 100%); padding: 40px 0; text-align: center; border-bottom: 3px solid #3498db; margin-bottom: 30px; }
+  header h1 { font-size: 2.5em; color: #fff; margin-bottom: 8px; }
+  header p { color: #8899aa; font-size: 1.1em; }
+  .nav-tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+  .nav-tab { padding: 12px 24px; background: #1a2a3a; border: none; color: #8899aa; cursor: pointer; border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .nav-tab:hover { background: #243447; color: #fff; }
+  .nav-tab.active { background: #1b3a5c; color: #fff; }
+  .panel { display: none; background: #1a2a3a; border-radius: 0 8px 8px 8px; padding: 30px; min-height: 400px; }
+  .panel.active { display: block; }
+  h2 { color: #3498db; margin-bottom: 20px; font-size: 1.5em; }
+  h3 { color: #5dade2; margin: 15px 0 8px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+  .card { background: #243447; border-radius: 8px; padding: 20px; border-left: 4px solid; }
+  .card.red { border-left-color: #c0392b; }
+  .card.blue { border-left-color: #3498db; }
+  .card.orange { border-left-color: #e67e22; }
+  .card.green { border-left-color: #27ae60; }
+  .card.purple { border-left-color: #9b59b6; }
+  .card h4 { color: #fff; margin-bottom: 8px; }
+  .card p, .card li { color: #b0b8c0; font-size: 14px; }
+  .card ul { list-style: none; padding: 0; }
+  .card li { padding: 3px 0; }
+  .card li:before { content: "> "; color: #3498db; }
+  .classif-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  .classif-table th { background: #1b3a5c; color: #fff; padding: 10px; text-align: left; }
+  .classif-table td { padding: 10px; border-bottom: 1px solid #2a3a4a; }
+  .classif-table tr:hover td { background: #243447; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; color: #fff; }
+  .tag.high { background: #c0392b; }
+  .tag.mod { background: #e67e22; }
+  .tag.low { background: #27ae60; }
+  .well { background: #1b2a3a; border-left: 3px solid #3498db; padding: 15px; border-radius: 6px; margin: 12px 0; }
+  .well p { color: #b0b8c0; font-size: 14px; }
+  .well strong { color: #5dade2; }
+  .quiz-question { background: #243447; border-radius: 8px; padding: 20px; margin-bottom: 15px; }
+  .quiz-question .q-text { color: #fff; font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .quiz-option { display: block; width: 100%; text-align: left; padding: 10px 16px; background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 6px; color: #b0b8c0; cursor: pointer; margin-bottom: 5px; font-size: 14px; transition: all 0.2s; }
+  .quiz-option:hover { background: #2a3a4a; border-color: #3498db; }
+  .quiz-option.correct { background: #1a4a2a; border-color: #27ae60; color: #5fe08a; }
+  .quiz-option.wrong { background: #4a1a2a; border-color: #c0392b; color: #e05f5f; }
+  .quiz-option:disabled { cursor: default; opacity: 0.8; }
+  .quiz-feedback { display: none; margin-top: 8px; padding: 10px; border-radius: 6px; font-size: 13px; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #1a3a2a; color: #5fe08a; }
+  .quiz-feedback.wrong { background: #3a1a2a; color: #e05f5f; }
+  .quiz-score { text-align: center; margin-bottom: 20px; }
+  .quiz-score strong { color: #fff; font-size: 2em; }
+  .quiz-score span { color: #8899aa; }
+  .progress-bar { height: 6px; background: #2a3a4a; border-radius: 3px; margin: 10px 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #3498db, #27ae60); border-radius: 3px; transition: width 0.3s; width: 0%; }
+  .btn { display: inline-block; padding: 10px 24px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: #3498db; color: #fff; }
+  .btn-primary:hover { background: #2c81ba; }
+  .flashcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .flashcard { perspective: 1000px; height: 200px; cursor: pointer; }
+  .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: center; }
+  .flashcard-front { background: linear-gradient(135deg, #1b3a5c, #243447); border: 1px solid #2a3a4a; }
+  .flashcard-front h4 { color: #fff; text-align: center; }
+  .flashcard-front p { color: #8899aa; text-align: center; margin-top: 8px; font-size: 13px; }
+  .flashcard-back { background: linear-gradient(135deg, #1a3a2a, #243447); border: 1px solid #27ae60; transform: rotateY(180deg); }
+  .flashcard-back p { color: #b0b8c0; font-size: 14px; text-align: center; }
+  .flashcard .hint { text-align: center; color: #555; font-size: 11px; margin-top: 10px; }
+  .label { position: absolute; top: 8px; right: 12px; color: #555; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Pulmonary Embolism</h1>
+    <p>Interactive Emergency Medicine Knowledge · ER Edition</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-panel="overview">Overview</button>
+    <button class="nav-tab" data-panel="assessment">Assessment</button>
+    <button class="nav-tab" data-panel="management">Management</button>
+    <button class="nav-tab" data-panel="quiz">Quiz</button>
+    <button class="nav-tab" data-panel="flashcards">Flashcards</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="panel-overview" class="panel active">
+    <h2>Pulmonary Embolism Overview</h2>
+    <div class="well">
+      <p><strong>Definition:</strong> Obstruction of pulmonary artery or its branches by thrombus (usually from DVT). Third most common cardiovascular cause of death after MI and stroke.</p>
+    </div>
+
+    <h3>Epidemiology</h3>
+    <ul style="color:#b0b8c0; padding-left:20px;">
+      <li>Incidence: 60-70 per 100,000 population</li>
+      <li>In-hospital mortality: 7-11% (treated), 30%+ (untreated)</li>
+      <li>Most missed cardiovascular diagnosis in ED</li>
+    </ul>
+
+    <h3>Pathophysiology</h3>
+    <p style="color:#b0b8c0;">DVT (usually lower extremity) → embolization → pulmonary artery obstruction → increased RV afterload → RV strain/dilation → decreased LV preload → hypotension/shock.</p>
+
+    <h3>Virchow's Triad</h3>
+    <div class="card-grid" style="margin-top:12px;">
+      <div class="card red"><h4>Stasis</h4><p>Immobilization, surgery, long travel, obesity, pregnancy</p></div>
+      <div class="card blue"><h4>Endothelial Injury</h4><p>Surgery, trauma, central lines, vasculitis</p></div>
+      <div class="card orange"><h4>Hypercoagulability</h4><p>Cancer, pregnancy, OCP, thrombophilia, COVID-19</p></div>
+    </div>
+  </div>
+
+  <!-- ASSESSMENT -->
+  <div id="panel-assessment" class="panel">
+    <h2>Clinical Assessment</h2>
+
+    <h3>Presentation</h3>
+    <div class="card-grid">
+      <div class="card red"><h4>Classic Triad</h4><ul><li>Dyspnea (50%)</li><li>Pleuritic chest pain (39%)</li><li>Hemoptysis (rare)</li></ul></div>
+      <div class="card blue"><h4>Can Present As</h4><ul><li>Syncope (massive PE)</li><li>Unexplained hypotension</li><li>Tachycardia</li><li>Hypoxia with normal CXR</li></ul></div>
+      <div class="card orange"><h4>Physical Exam</h4><ul><li>Tachypnea</li><li>Tachycardia</li><li>Elevated JVP</li><li>Accentuated P2</li><li>Leg swelling/tenderness</li></ul></div>
+    </div>
+
+    <h3>Risk Stratification (Wells Criteria)</h3>
+    <table class="classif-table">
+      <tr><th>Clinical Sign</th><th>Points</th></tr>
+      <tr><td>Clinical signs of DVT (swelling, pain)</td><td>3</td></tr>
+      <tr><td>PE is #1 diagnosis (or equally likely)</td><td>3</td></tr>
+      <tr><td>Heart rate > 100</td><td>1.5</td></tr>
+      <tr><td>Immobilization/surgery within 4 weeks</td><td>1.5</td></tr>
+      <tr><td>Previous DVT/PE</td><td>1.5</td></tr>
+      <tr><td>Hemoptysis</td><td>1</td></tr>
+      <tr><td>Cancer (active treatment/palliative)</td><td>1</td></tr>
+    </table>
+
+    <div class="well" style="margin-top:12px;">
+      <p><strong>Interpretation:</strong> Traditional: ≤4 = PE unlikely, >4 = PE likely. Simplified: ≤2 = PE unlikely, >2 = PE likely. PERC rule: If Wells ≤4 AND all PERC negative → no further testing.</p>
+    </div>
+
+    <h3>PERC Rule (PE Rule-Out Criteria)</h3>
+    <p style="color:#b0b8c0;">If ALL negative, PE is <2% → no further testing needed:</p>
+    <ul style="color:#b0b8c0; padding-left:20px; columns:2;">
+      <li>Age >50</li><li>HR >100</li><li>Sat O2 <95%</li><li>Prior DVT/PE</li><li>Surgery/immobilization ≤4wk</li><li>Hemoptysis</li><li>Estrogen use</li><li>Unilateral leg swelling</li>
+    </ul>
+
+    <h3>Investigations</h3>
+    <div class="card-grid">
+      <div class="card green"><h4>D-dimer</h4><p>High sensitivity (95%), low specificity (40%). Use age-adjusted cutoff: age × 0.1 mg/L for >50 yrs. Only useful if PE UNLIKELY (Wells ≤4).</p></div>
+      <div class="card blue"><h4>CTA Pulmonary</h4><p>Gold standard. Sens/Spec 96-100%. Requires IV contrast, radiation. Contraindicated in renal failure, contrast allergy.</p></div>
+      <div class="card purple"><h4>V/Q Scan</h4><p>Alternative if CTA contraindicated. Requires normal CXR. Best for young patients, pregnancy, renal impairment.</p></div>
+      <div class="card orange"><h4>ECG</h4><p>Sinus tachycardia most common. S1Q3T3 pattern (classic but low sensitivity). RV strain: RBBB, TWI V1-V4.</p></div>
+    </div>
+
+    <div class="well">
+      <p><strong>POCUS (Bedside Echo):</strong> McConnell's sign (RV free wall akinesis with apical sparing). RV dilation (RV:LV ratio >1). 60/60 sign. Not sensitive enough to rule out, but specific for massive PE.</p>
+    </div>
+  </div>
+
+  <!-- MANAGEMENT -->
+  <div id="panel-management" class="panel">
+    <h2>Management</h2>
+
+    <h3>Severity Classification</h3>
+    <table class="classif-table">
+      <tr><th>Class</th><th>Definition</th><th>Management</th></tr>
+      <tr><td><span class="tag high">Massive</span></td><td>SBP <90 or shock, cardiac arrest, or persistent hypotension</td><td>Thrombolysis (full dose) + anticoagulation</td></tr>
+      <tr><td><span class="tag mod">Submassive</span></td><td>Hemodynamically stable + RV strain (echo, BNP, troponin)</td><td>Anticoagulation ± thrombolysis (catheter-directed preferred)</td></tr>
+      <tr><td><span class="tag low">Low-Risk</span></td><td>No RV strain, normotensive</td><td>Anticoagulation ± discharge (if appropriate)</td></tr>
+    </table>
+
+    <h3>Anticoagulation Options</h3>
+    <div class="card-grid">
+      <div class="card blue"><h4>Heparin (UFH)</h4><p>Bolus 80 U/kg → 18 U/kg/hr. Preferred if massive PE, unstable, or thrombolysis planned. Reversible with protamine.</p></div>
+      <div class="card green"><h4>LMWH (Enoxaparin)</h4><p>1 mg/kg SC q12h or 1.5 mg/kg daily. Preferred for stable patients and cancer-associated thrombosis.</p></div>
+      <div class="card orange"><h4>DOACs</h4><p>Apixaban: 10 mg BID ×7d → 5 mg BID. Rivaroxaban: 15 mg BID ×21d → 20 mg daily. Oral, no monitoring needed.</p></div>
+    </div>
+
+    <h3>Thrombolysis Indications</h3>
+    <div class="card red">
+      <ul>
+        <li>Massive PE with hemodynamic instability</li>
+        <li>Selected submassive with severe RV strain and low bleeding risk</li>
+        <li>Full-dose: tPA 100 mg IV over 2 hours</li>
+        <li>Catheter-directed: lower dose (10-25 mg), lower bleeding risk</li>
+      </ul>
+    </div>
+
+    <div class="well">
+      <p><strong>Contraindications to Thrombolysis:</strong> Active bleeding, recent major surgery/trauma (≤3wk), recent stroke/ICH (≤3mo), severe HTN (SBP >180), intracranial/spinal pathology, bleeding diathesis.</p>
+    </div>
+
+    <h3>Supportive Care</h3>
+    <ul style="color:#b0b8c0; padding-left:20px;">
+      <li>Oxygen to target SpO2 >92%</li>
+      <li>IV fluids cautiously (RV may not tolerate large volumes)</li>
+      <li>Vasopressors if shock persists (norepinephrine first-line)</li>
+      <li>ECMO (VA-ECMO) as bridge in refractory arrest/shock</li>
+    </ul>
+
+    <div class="well">
+      <p><strong>Discharge Criteria (Selected Low-Risk PE):</strong> Normotensive, no RV strain (echo/BNP/troponin normal), no hypoxia, social support, follow-up within 3-7 days. Consider HESTIA criteria.</p>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="panel-quiz" class="panel">
+    <h2>PE Knowledge Quiz</h2>
+    <div class="quiz-score">
+      <strong id="quizCorrect">0</strong><span> / <span id="quizTotal">10</span> correct</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div>
+    <div id="quizContainer"></div>
+    <button class="btn btn-primary" onclick="resetQuiz()">🔄 Reset Quiz</button>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div id="panel-flashcards" class="panel">
+    <h2>PE Flashcards</h2>
+    <p style="color:#8899aa; margin-bottom:16px;">Tap a card to flip it and reveal the answer.</p>
+    <div class="flashcard-grid" id="flashcardContainer"></div>
+  </div>
+
+</div>
+
+<script>
+const quizData = [
+  { q: "What is the most common ECG finding in PE?", opts: ["Atrial fibrillation", "Sinus tachycardia", "S1Q3T3", "RBBB"], correct: 1, feedback: "Sinus tachycardia is the most common (50%+). S1Q3T3 is classic but has low sensitivity (~20%)." },
+  { q: "A 45-year-old with Wells score 3, PERC positive for age (53). D-dimer 1200 ng/mL. What's next?", opts: ["Discharge home", "CTA pulmonary angiography", "Start anticoagulation empirically", "Repeat D-dimer in 6 hours"], correct: 1, feedback: "PE likely + elevated D-dimer → CTA is gold standard. Don't start anticoagulation without imaging confirmation in stable patients." },
+  { q: "What is the first-line drug for massive PE with shock?", opts: ["Enoxaparin 1 mg/kg", "Apixaban 10 mg BID", "tPA 100 mg IV over 2 hours", "Heparin 80 U/kg bolus"], correct: 2, feedback: "Massive PE with shock = indication for thrombolysis. tPA 100 mg IV over 2 hours is standard full dose." },
+  { q: "What is the age-adjusted D-dimer cutoff for a 75-year-old?", opts: ["500 ng/mL", "750 ng/mL", "1000 ng/mL", "Age × 0.1 = 750 ng/mL"], correct: 3, feedback: "Age-adjusted: age × 0.1 = 7.5 mg/L = 750 ng/mL (for >50 yrs). Reduces false positives in elderly." },
+  { q: "McConnell's sign on echo indicates what?", opts: ["LV hypertrophy", "RV free wall akinesis with apical sparing", "Pericardial effusion", "Mitral valve prolapse"], correct: 1, feedback: "McConnell's sign = RV free wall akinesis with apical sparing. High specificity for acute PE." },
+  { q: "Which of the following is NOT a contraindication to thrombolysis?", opts: ["Active bleeding", "Recent stroke <3 months", "Age >65 years", "Recent major surgery <3 weeks"], correct: 2, feedback: "Age alone is NOT a contraindication. Elderly patients have higher bleeding risk but may benefit. Assess risk-benefit individually." },
+  { q: "A stable patient with PE, no RV strain, normal troponin. What is the best anticoagulant?", opts: ["tPA full dose", "Heparin drip", "Apixaban or Rivaroxaban", "Warfarin"], correct: 2, feedback: "Low-risk PE: DOACs (apixaban/rivaroxaban) are first-line. Direct oral, no monitoring, safer than warfarin." },
+  { q: "What RV:LV ratio indicates RV strain on CTA?", opts: [">0.5", ">0.8", ">1.0", ">1.5"], correct: 2, feedback: "RV:LV ratio >1.0 indicates RV dilation/strain on CTA. Associated with worse outcomes in submassive PE." },
+  { q: "Which is the best vasopressor for PE with shock?", opts: ["Dopamine", "Norepinephrine", "Epinephrine", "Phenylephrine"], correct: 1, feedback: "Norepinephrine is first-line. Improves RV coronary perfusion without increasing pulmonary vascular resistance. Dobutamine may be added as inotrope." },
+  { q: "What is the HESTIA exclusion criterion for PE discharge?", opts: ["Dyspnea at presentation", "Troponin >0.1", "CTPA shows saddle embolus", "Age >50"], correct: 2, feedback: "Saddle embolus is an exclusion criterion. HESTIA: clinically severe PE, RV strain, active bleeding risk, hypoxia, pain requiring IV opioids, etc." },
+];
+
+function shuffle(a) { for(let i=a.length-1; i>0; i--) { let j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const flashcards = shuffle([
+  { front: "Wells Criteria Score", back: "DVT signs (3), PE #1 diagnosis (3), HR>100 (1.5), immobilization/surgery ≤4wk (1.5), prior DVT/PE (1.5), hemoptysis (1), cancer (1). PE likely >4 (traditional) or >2 (simplified)." },
+  { front: "PERC Rule", back: "8 criteria: Age>50, HR>100, Sat<95%, prior DVT/PE, surgery ≤4wk, hemoptysis, estrogen, unilateral leg swelling. ALL must be absent to rule out. Only valid if Wells ≤4." },
+  { front: "Age-Adjusted D-dimer", back: "For patients >50 years: cutoff = age × 0.1 mg/L (e.g., 75yr → 750 ng/mL). Reduces false positives by ~20% in elderly." },
+  { front: "Massive PE Definition", back: "SBP <90 mmHg for ≥15 min, cardiogenic shock, or cardiac arrest. PESI Class V or sPESI ≥1 with hypotension." },
+  { front: "Submassive PE Definition", back: "Hemodynamically stable BUT evidence of RV dysfunction: echo (RV:LV>1), elevated BNP (>100), elevated troponin, or CTA RV:LV>1." },
+  { front: "McConnell's Sign", back: "RV free wall akinesis with apical sparing on echo. Sensitivity 77%, specificity 94% for acute PE. Distinguished from chronic PH." },
+  { front: "S1Q3T3 Pattern", back: "S wave in lead I, Q wave in III, T inversion in III. Classic but only seen in ~20% of PE. Low sensitivity, relatively specific." },
+  { front: "Thrombolysis Dose (tPA)", back: "Full dose: 100 mg IV over 2 hours (bolus 10 mg, then 90 mg over 2h). Contraindications: bleeding, recent surgery/stroke (<3mo), SBP>180." },
+  { front: "PE Anticoagulation Timeline", back: "Acute: UFH/LMWH or DOAC load. Weeks 1-3: DOAC or LMWH. Maintenance: DOAC or warfarin (INR 2-3). Min 3 mo (reversible cause) to indefinite (unprovoked)." },
+  { front: "VA-ECMO in PE", back: "Bridge therapy for refractory shock/arrest in massive PE. Buy time for thrombolysis or surgical embolectomy. Improves survival in select patients." },
+  { front: "Catheter-Directed Thrombolysis", back: "Lower tPA dose (10-25 mg) delivered locally via catheter. Lower bleeding risk than systemic. Preferred for submassive with RV strain + low bleeding risk." },
+  { front: "HESTIA Criteria (Discharge)", back: "Criteria for safe outpatient PE management: exclude if hemodynamic unstable, need for thrombolysis/embolectomy, hypoxia, pain requiring IV, bleeding risk, CrCl<30, severe liver disease, pregnancy, no follow-up." },
+]);
+
+let currentQuiz = [];
+let quizCorrect = 0;
+let quizAnswered = 0;
+
+function renderQuiz() {
+  currentQuiz = shuffle([...quizData]);
+  quizCorrect = 0;
+  quizAnswered = 0;
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  document.getElementById('quizCorrect').textContent = '0';
+  document.getElementById('quizTotal').textContent = quizData.length;
+  document.getElementById('quizProgress').style.width = '0%';
+  
+  currentQuiz.forEach((item, idx) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'quiz-question';
+    qDiv.id = `q${idx}`;
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = `${idx+1}. ${item.q}`;
+    qDiv.appendChild(qText);
+    item.opts.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt;
+      btn.dataset.qi = idx;
+      btn.dataset.oi = oi;
+      btn.onclick = () => answerQuiz(idx, oi);
+      qDiv.appendChild(btn);
+    });
+    const fb = document.createElement('div');
+    fb.className = 'quiz-feedback';
+    fb.id = `fb${idx}`;
+    qDiv.appendChild(fb);
+    container.appendChild(qDiv);
+  });
+}
+
+function answerQuiz(qi, oi) {
+  const item = currentQuiz[qi];
+  const buttons = document.querySelectorAll(`#q${qi} .quiz-option`);
+  const fb = document.getElementById(`fb${qi}`);
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.correct) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
+  });
+  if (oi === item.correct) {
+    quizCorrect++;
+    fb.className = 'quiz-feedback show correct';
+    fb.textContent = '✅ Correct! ' + item.feedback;
+  } else {
+    fb.className = 'quiz-feedback show wrong';
+    fb.textContent = '❌ Incorrect. ' + item.feedback;
+  }
+  quizAnswered++;
+  document.getElementById('quizCorrect').textContent = quizCorrect;
+  document.getElementById('quizTotal').textContent = quizData.length;
+  document.getElementById('quizProgress').style.width = (quizAnswered / quizData.length * 100) + '%';
+}
+
+function resetQuiz() { renderQuiz(); }
+
+function renderFlashcards() {
+  const container = document.getElementById('flashcardContainer');
+  container.innerHTML = '';
+  flashcards.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = 'flashcard';
+    div.onclick = () => div.classList.toggle('flipped');
+    div.innerHTML = `<div class="flashcard-inner">
+      <div class="flashcard-front"><div class="label">${i+1}/${flashcards.length}</div>
+        <h4>${card.front}</h4><p>Tap to reveal...</p>
+      </div>
+      <div class="flashcard-back"><p>${card.back}</p></div>
+    </div>`;
+    container.appendChild(div);
+  });
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+
+renderQuiz();
+renderFlashcards();
+</script>
+</body>
+</html>
